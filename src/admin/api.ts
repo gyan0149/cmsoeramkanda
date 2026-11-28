@@ -10,6 +10,8 @@ export interface StaffUser {
   username: string;
   name: string;
   role: StaffRole;
+  // True while the user still has the temporary password from the admin.
+  mustChange?: boolean;
 }
 
 interface StoredSession {
@@ -88,8 +90,18 @@ export function logout(): void {
   setSession(null);
 }
 
-export function changePassword(oldPassword: string, newPassword: string): Promise<unknown> {
-  return call("POST", "/password", { site: SITE_ID, oldPassword, newPassword });
+export async function changePassword(oldPassword: string, newPassword: string): Promise<void> {
+  await call("POST", "/password", { site: SITE_ID, oldPassword, newPassword });
+  if (current?.user.mustChange) setSession({ ...current, user: { ...current.user, mustChange: false } });
+}
+
+// Emails a reset link if this email has a login; the answer is the same either way.
+export function forgotPassword(email: string): Promise<unknown> {
+  return call("POST", "/forgot", { site: SITE_ID, username: email });
+}
+
+export function resetPassword(token: string, newPassword: string): Promise<unknown> {
+  return call("POST", "/reset", { site: SITE_ID, token, newPassword });
 }
 
 export function postContent<T>(body: Record<string, unknown>): Promise<T> {

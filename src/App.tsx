@@ -24,6 +24,7 @@ import { MandatoryDisclosurePage } from "./pages/guideline/MandatoryDisclosurePa
 import { AchievementsPage, AlumniPage, CommitteePage, FeesPage, HolidaysPage, HousesPage } from "./pages/guideline/SimpleListPages";
 import { VisionMissionPage } from "./pages/guideline/VisionMissionPage";
 import { SchoolDetailsPage } from "./pages/staff/SchoolDetailsPage";
+import { ResetPasswordPage } from "./pages/staff/ResetPasswordPage";
 
 export default function App() {
   return (
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="teachers" element={<TeachersPage />} />
           <Route path="staff" element={<StaffPage />} />
           <Route path="staff/school-details" element={<SchoolDetailsPage />} />
+          <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route path="activities" element={<ActivitiesPage />} />
           <Route path="ai" element={<AiHubPage />} />
           <Route path="ai/quiz" element={<QuizPage />} />

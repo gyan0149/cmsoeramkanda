@@ -5,7 +5,7 @@ import { displayPhone, getSchool, imageUrl, mapLink, schoolAddress, schoolAddres
 import { useLang } from "../i18n";
 import { flatNavItems, navItems, type NavItem } from "../navigation";
 import { LangToggle } from "./LangToggle";
-import { StaffButton, StaffLoginDialog } from "../staff/StaffLogin";
+import { SetOwnPasswordDialog, StaffButton, StaffLoginDialog } from "../staff/StaffLogin";
 import { SchoolContext, useSchool, useSchoolPath } from "../schoolContext";
 import { GuidedTour } from "./GuidedTour";
 import { loadContent, useContent, useToast } from "../admin/content";
@@ -315,6 +315,7 @@ export function SchoolLayout() {
         <ScrollManager />
         <TopStrip right={`☎ ${displayPhone(school.hmPhone)}`} staff />
         <StaffLoginDialog />
+        <SetOwnPasswordDialog />
         <Header />
         <NavBar />
         <main key={pathname} className="animate-fade-up flex-1">
