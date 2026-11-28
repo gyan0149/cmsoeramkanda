@@ -35,6 +35,8 @@ export interface SchoolExtra {
   story?: SchoolStory;
   // Content for the JEPC guideline pages; a page shows "Coming soon" while its field is empty.
   email?: string;
+  // Principal's message paragraphs; the site shows a sample message until this is set.
+  principalMessage?: string[];
   vision?: string;
   mission?: string[];
   committee?: CommitteeMember[];

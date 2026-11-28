@@ -1,75 +1,65 @@
-// Demo storage for school uploads: kept in this browser's IndexedDB only.
-// Swap these functions for Firebase (Firestore + Storage) to make uploads visible to everyone.
-import { useCallback, useEffect, useMemo, useState } from "react";
+// School uploads (notices, results, downloads, photos): listed in content.json, files in content/files/.
+import { useMemo } from "react";
+import { fileUrl, saveContentList, uploadFile, useContent } from "../admin/content";
 
 export type UploadKind = "notice" | "result" | "download" | "photo";
 
 export interface UploadItem {
   id: string;
-  udise: string;
   kind: UploadKind;
   title: string;
   date: string; // YYYY-MM-DD
   details?: string;
-  file?: Blob;
+  // Site path of the file, e.g. content/files/<id>.pdf.
+  file?: string;
   fileName?: string;
+  fileType?: string;
+  fileSize?: number;
   createdAt: number;
 }
 
-const DB_NAME = "school-uploads";
-const STORE = "items";
-const CHANGED = "school-uploads-changed";
+const LIST = "uploads";
 
-function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const store = req.result.createObjectStore(STORE, { keyPath: "id" });
-      store.createIndex("udise", "udise");
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
+function current(content: Record<string, unknown>): UploadItem[] {
+  return (content[LIST] as UploadItem[] | undefined) ?? [];
 }
 
-async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const req = fn(db.transaction(STORE, mode).objectStore(STORE));
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
+// Uploads the file (if any), then adds the item; returns false when either step fails.
+export async function addUpload(
+  items: UploadItem[],
+  item: Omit<UploadItem, "id" | "createdAt" | "file" | "fileType" | "fileSize">,
+  file?: File,
+): Promise<boolean> {
+  const uploaded = file ? await uploadFile(file) : null;
+  if (file && !uploaded) return false;
+  const next: UploadItem = {
+    ...item,
+    id: crypto.randomUUID(),
+    createdAt: Date.now(),
+    ...(uploaded ? { file: uploaded.path, fileType: uploaded.type, fileSize: uploaded.size } : {}),
+  };
+  return saveContentList(LIST, [...items, next], `Add ${item.kind}: ${item.title}`);
 }
 
-export async function listUploads(udise: string, kind?: UploadKind): Promise<UploadItem[]> {
-  const all = await run<UploadItem[]>("readonly", (s) => s.index("udise").getAll(udise));
-  return all
-    .filter((i) => !kind || i.kind === kind)
-    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+export function deleteUpload(items: UploadItem[], id: string): Promise<boolean> {
+  const item = items.find((i) => i.id === id);
+  return saveContentList(LIST, items.filter((i) => i.id !== id), `Delete ${item?.kind ?? "item"}: ${item?.title ?? id}`);
 }
 
-export async function addUpload(item: Omit<UploadItem, "id" | "createdAt">): Promise<void> {
-  await run("readwrite", (s) => s.add({ ...item, id: crypto.randomUUID(), createdAt: Date.now() }));
-  window.dispatchEvent(new Event(CHANGED));
+// All uploads of this site (newest first), optionally of one kind.
+export function useUploads(kind?: UploadKind): UploadItem[] {
+  const content = useContent();
+  return useMemo(
+    () =>
+      current(content)
+        .filter((i) => !kind || i.kind === kind)
+        .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt),
+    [content, kind],
+  );
 }
 
-export async function deleteUpload(id: string): Promise<void> {
-  await run("readwrite", (s) => s.delete(id));
-  window.dispatchEvent(new Event(CHANGED));
-}
-
-// Live list of a school's uploads; re-reads whenever anything is added or deleted.
-export function useUploads(udise: string, kind?: UploadKind): UploadItem[] {
-  const [items, setItems] = useState<UploadItem[]>([]);
-  const load = useCallback(() => {
-    listUploads(udise, kind).then(setItems, () => setItems([]));
-  }, [udise, kind]);
-  useEffect(() => {
-    load();
-    window.addEventListener(CHANGED, load);
-    return () => window.removeEventListener(CHANGED, load);
-  }, [load]);
-  return items;
+export function useAllUploads(): UploadItem[] {
+  return current(useContent());
 }
 
 export function todayIso(): string {
@@ -86,11 +76,6 @@ export function fileSize(bytes: number): string {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-// Object URL for an item's file, released when the item leaves the screen.
-export function useFileUrl(item: UploadItem): string | undefined {
-  const url = useMemo(() => (item.file ? URL.createObjectURL(item.file) : undefined), [item.file]);
-  useEffect(() => () => {
-    if (url) URL.revokeObjectURL(url);
-  }, [url]);
-  return url;
+export function itemFileUrl(item: UploadItem): string | undefined {
+  return item.file ? fileUrl(item.file) : undefined;
 }

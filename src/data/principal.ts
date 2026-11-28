@@ -2,6 +2,7 @@
 import type { School } from "../types/school";
 
 export function samplePrincipalMessage(s: School, lang: "en" | "hi" = "en"): string[] {
+  if (s.principalMessage?.length) return s.principalMessage;
   if (lang === "hi" && !s.story) {
     return [
       `जोहार! ${s.name} में आपका हार्दिक स्वागत है।`,

@@ -11,7 +11,7 @@ export function NoticeTicker() {
   const school = useSchool();
   const to = useSchoolPath();
   const { t } = useLang();
-  const notices = useUploads(school.udise, "notice").slice(0, 8);
+  const notices = useUploads("notice").slice(0, 8);
   const [now] = useState(() => Date.now());
 
   const items = notices.length

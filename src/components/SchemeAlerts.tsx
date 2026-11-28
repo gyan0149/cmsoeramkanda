@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { newId } from "../data/localStore";
+import { addPrivate } from "../admin/content";
 import { useSentLog, useSubscribers, type AlertSubscriber } from "../data/schemeAlerts";
 import { CATEGORIES, eligible, SCHEMES, type Category, type WelfareScheme } from "../data/schemes";
 import { displayPhone } from "../data/schools";
@@ -15,7 +15,7 @@ const forStudent = (s: AlertSubscriber) => SCHEMES.filter((x) => eligible(x, s.c
 export function SchemeAlertSignup() {
   const school = useSchool();
   const { t } = useLang();
-  const [subs, save] = useSubscribers(school.udise);
+  const [sending, setSending] = useState(false);
   const classes = Array.from({ length: school.classTo - school.classFrom + 1 }, (_, i) => school.classFrom + i);
   const [student, setStudent] = useState("");
   const [cls, setCls] = useState(classes[0]);
@@ -27,11 +27,13 @@ export function SchemeAlertSignup() {
   const [done, setDone] = useState<AlertSubscriber | null>(null);
   const validPhone = /^[6-9]\d{9}$/.test(phone);
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
-    const sub: AlertSubscriber = { id: newId(), student: student.trim(), cls, girl, cat, parent: parent.trim(), phone, createdAt: now() };
-    save([...subs.filter((x) => !(x.phone === phone && x.student.toLowerCase() === sub.student.toLowerCase())), sub]);
-    setDone(sub);
+    const sub: AlertSubscriber = { id: "", student: student.trim(), cls, girl, cat, parent: parent.trim(), phone, createdAt: now() };
+    setSending(true);
+    const ok = await addPrivate("subscribers", sub);
+    setSending(false);
+    if (ok) setDone(sub);
   }
 
   if (done) {
@@ -111,7 +113,7 @@ export function SchemeAlertSignup() {
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 h-4 w-4 accent-brand-700" />
         <span>{t("I agree that the school may send scheme and scholarship messages to this number. The number is used only by the school.", "मैं सहमत हूँ कि स्कूल इस नंबर पर योजना और छात्रवृत्ति की सूचना भेज सकता है। नंबर का उपयोग सिर्फ़ स्कूल करेगा।")}</span>
       </label>
-      <button type="submit" disabled={!agree || !validPhone} className="rounded-md bg-brand-700 px-5 py-3 font-semibold text-white hover:bg-brand-800 disabled:opacity-50">
+      <button type="submit" disabled={sending || !agree || !validPhone} className="rounded-md bg-brand-700 px-5 py-3 font-semibold text-white hover:bg-brand-800 disabled:opacity-50">
         🔔 {t("Get scheme alerts", "योजना अलर्ट पाएँ")}
       </button>
     </form>
@@ -135,14 +137,14 @@ function alertText(s: WelfareScheme, sub: AlertSubscriber, schoolName: string, p
 export function SchemeAlertsPanel() {
   const school = useSchool();
   const { t } = useLang();
-  const [subs, saveSubs] = useSubscribers(school.udise);
-  const [sent, saveSent] = useSentLog(school.udise);
+  const [subs, saveSubs] = useSubscribers();
+  const [sent, saveSent] = useSentLog();
   const [schemeId, setSchemeId] = useState(SCHEMES.find((s) => s.kind === "scholarship")?.id ?? SCHEMES[0].id);
   const scheme = SCHEMES.find((s) => s.id === schemeId)!;
   const targets = subs.filter((s) => eligible(scheme, s.cls, s.girl, s.cat));
   const phone = displayPhone(school.hmPhone);
   const wasSent = (sub: AlertSubscriber) => sent.find((x) => x.schemeId === scheme.id && x.subscriberId === sub.id);
-  const mark = (sub: AlertSubscriber) => !wasSent(sub) && saveSent([...sent, { schemeId: scheme.id, subscriberId: sub.id, at: now() }]);
+  const mark = (sub: AlertSubscriber) => !wasSent(sub) && saveSent([...sent, { id: crypto.randomUUID(), schemeId: scheme.id, subscriberId: sub.id, at: now() }]);
   const btn = "rounded-md px-3 py-1.5 text-sm font-semibold";
 
   return (

@@ -1,4 +1,4 @@
-import { useLocalList } from "./localStore";
+import { useContentList } from "../admin/content";
 
 export interface Teacher {
   id: string;
@@ -7,10 +7,10 @@ export interface Teacher {
   subject: string;
   qualification?: string;
   experience?: string;
-  photo?: string; // small JPEG data URL
-  incharge?: boolean; // website in-charge: can edit everything on the site
+  photo?: string; // site path content/files/… (older demo data: a small JPEG data URL)
+  incharge?: boolean; // website in-charge teacher
 }
 
-export function useTeachers(udise: string) {
-  return useLocalList<Teacher>(`teachers-${udise}`);
+export function useTeachers() {
+  return useContentList<Teacher>("teachers");
 }

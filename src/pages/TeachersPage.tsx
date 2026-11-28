@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { PrincipalAvatar } from "../components/PrincipalAvatar";
 import { SchoolPageHeader } from "../components/SchoolPageHeader";
 import { PageBody, Section } from "../components/ui";
-import { newId, photoToDataUrl } from "../data/localStore";
+import { fileUrl, uploadFile } from "../admin/content";
 import { principalLabel } from "../data/schools";
 import { useTeachers, type Teacher } from "../data/teachers";
 import { useLang } from "../i18n";
@@ -22,18 +22,22 @@ function initials(name: string) {
     .join("");
 }
 
+// Uploaded photos are site paths; older demo photos were data URLs.
+const photoUrl = (photo: string) => (photo.startsWith("content/") ? fileUrl(photo) : photo);
+
 function TeacherForm({ initial, onSave, onCancel }: { initial: Omit<Teacher, "id">; onSave: (t: Omit<Teacher, "id">) => void; onCancel: () => void }) {
   const { t } = useLang();
   const [v, setV] = useState(initial);
   const set = (k: keyof Teacher) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value });
 
+  const [uploading, setUploading] = useState(false);
+
   async function pickPhoto(file?: File) {
     if (!file) return;
-    try {
-      setV({ ...v, photo: await photoToDataUrl(file) });
-    } catch {
-      alert(t("Could not read this photo.", "यह फ़ोटो नहीं खुल पाई।"));
-    }
+    setUploading(true);
+    const uploaded = await uploadFile(file);
+    setUploading(false);
+    if (uploaded) setV({ ...v, photo: uploaded.path });
   }
 
   function submit(e: FormEvent) {
@@ -72,7 +76,8 @@ function TeacherForm({ initial, onSave, onCancel }: { initial: Omit<Teacher, "id
             onChange={(e) => void pickPhoto(e.target.files?.[0])}
             className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-4 file:py-2.5 file:font-semibold file:text-brand-700"
           />
-          {v.photo && <img src={v.photo} alt="" className="mt-2 h-16 w-16 rounded-full object-cover" />}
+          {uploading && <span className="mt-1 block text-xs text-slate-500">{t("Uploading photo…", "फ़ोटो अपलोड हो रही है…")}</span>}
+          {v.photo && <img src={photoUrl(v.photo)} alt="" className="mt-2 h-16 w-16 rounded-full object-cover" />}
         </label>
       </div>
       <div className="flex gap-3">
@@ -92,7 +97,7 @@ function Card({ teacher, children }: { teacher: Pick<Teacher, "name" | "photo" |
   return (
     <li className="flex flex-col items-center rounded-xl bg-white p-5 text-center shadow-sm ring-1 ring-slate-200">
       {teacher.photo ? (
-        <img src={teacher.photo} alt={teacher.name} className="h-24 w-24 rounded-full object-cover ring-4 ring-brand-100" />
+        <img src={photoUrl(teacher.photo)} alt={teacher.name} className="h-24 w-24 rounded-full object-cover ring-4 ring-brand-100" />
       ) : (
         <span className="flex h-24 w-24 items-center justify-center rounded-full bg-brand-100 text-2xl font-bold text-brand-700 ring-4 ring-brand-50" aria-hidden>
           {initials(teacher.name) || "👩‍🏫"}
@@ -116,7 +121,7 @@ export function TeachersPage() {
   const school = useSchool();
   const { t } = useLang();
   const role = useStaffRole();
-  const [teachers, save] = useTeachers(school.udise);
+  const [teachers, save] = useTeachers();
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const current = teachers.find((x) => x.id === editing);
   const small = "rounded px-2 py-1 text-xs font-medium ring-1";
@@ -137,7 +142,7 @@ export function TeachersPage() {
                 initial={current ?? EMPTY}
                 onCancel={() => setEditing(null)}
                 onSave={(v) => {
-                  save(current ? teachers.map((x) => (x.id === current.id ? { ...x, ...v } : x)) : [...teachers, { ...v, id: newId() }]);
+                  save(current ? teachers.map((x) => (x.id === current.id ? { ...x, ...v } : x)) : [...teachers, { ...v, id: crypto.randomUUID() }]);
                   setEditing(null);
                 }}
               />

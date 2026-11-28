@@ -23,6 +23,7 @@ import { InfrastructurePage } from "./pages/guideline/InfrastructurePage";
 import { MandatoryDisclosurePage } from "./pages/guideline/MandatoryDisclosurePage";
 import { AchievementsPage, AlumniPage, CommitteePage, FeesPage, HolidaysPage, HousesPage } from "./pages/guideline/SimpleListPages";
 import { VisionMissionPage } from "./pages/guideline/VisionMissionPage";
+import { SchoolDetailsPage } from "./pages/staff/SchoolDetailsPage";
 
 export default function App() {
   return (
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="schemes" element={<SchemesPage />} />
           <Route path="teachers" element={<TeachersPage />} />
           <Route path="staff" element={<StaffPage />} />
+          <Route path="staff/school-details" element={<SchoolDetailsPage />} />
           <Route path="activities" element={<ActivitiesPage />} />
           <Route path="ai" element={<AiHubPage />} />
           <Route path="ai/quiz" element={<QuizPage />} />

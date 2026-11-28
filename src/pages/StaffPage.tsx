@@ -9,6 +9,7 @@ import { useLang } from "../i18n";
 import { useSchool, useSchoolPath } from "../schoolContext";
 import { openStaffLogin, useStaffRole } from "../staff/staff";
 import { useRoleLabel } from "../staff/roleLabel";
+import { ChangePasswordForm } from "../staff/ChangePasswordForm";
 
 // One place for the Principal or the website in-charge teacher to update the site.
 export function StaffPage() {
@@ -17,9 +18,9 @@ export function StaffPage() {
   const { t } = useLang();
   const role = useStaffRole();
   const label = useRoleLabel(role);
-  const [teachers] = useTeachers(school.udise);
-  const [subs] = useSubscribers(school.udise);
-  const pending = usePendingCount(school.udise);
+  const [teachers] = useTeachers();
+  const [subs] = useSubscribers();
+  const pending = usePendingCount();
 
   if (!role) {
     return (
@@ -41,6 +42,7 @@ export function StaffPage() {
     { icon: "🏆", path: "results", en: "Results", hi: "रिज़ल्ट", note: t("Upload result PDFs", "रिज़ल्ट PDF अपलोड करें") },
     { icon: "🖼", path: "gallery", en: "Photos", hi: "फ़ोटो", note: t("Also shown in the home slideshow", "होम पेज स्लाइडशो में भी दिखेंगी") },
     { icon: "📥", path: "downloads", en: "Downloads", hi: "डाउनलोड", note: t("Forms and documents", "फ़ॉर्म और दस्तावेज़") },
+    { icon: "🏫", path: "staff/school-details", en: "School details", hi: "स्कूल की जानकारी", note: t("Principal's message, SMC, holidays, fees, infrastructure…", "प्रधानाध्यापक का संदेश, SMC, छुट्टियाँ, फ़ीस, भवन…") },
   ];
 
   return (
@@ -68,9 +70,12 @@ export function StaffPage() {
         <Section title={`🔔 ${t("Send scheme alerts to parents", "अभिभावकों को योजना अलर्ट भेजें")} (${subs.length})`}>
           <SchemeAlertsPanel />
         </Section>
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
-          {t("Demo: changes are saved only in this browser. On the final website they are saved online and everyone sees them.", "डेमो: बदलाव अभी सिर्फ़ इसी ब्राउज़र में सेव होते हैं। फ़ाइनल वेबसाइट में ये ऑनलाइन सेव होंगे और सबको दिखेंगे।")}
+        <p className="rounded-md bg-brand-50 px-3 py-2 text-sm text-brand-800 ring-1 ring-brand-100">
+          {t("Every change is saved online. Everyone sees it in about 2 minutes.", "हर बदलाव ऑनलाइन सेव होता है और लगभग 2 मिनट में सबको दिखता है।")}
         </p>
+        <Section title={`🔑 ${t("Change your password", "अपना पासवर्ड बदलें")}`}>
+          <ChangePasswordForm />
+        </Section>
       </PageBody>
     </>
   );

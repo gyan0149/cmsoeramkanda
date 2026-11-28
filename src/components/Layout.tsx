@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { AFFILIATION, DEPARTMENT, govLinks } from "../data/common";
 import { displayPhone, getSchool, imageUrl, mapLink, schoolAddress, schoolAddressHi, SITE_UDISE } from "../data/schools";
@@ -8,6 +8,7 @@ import { LangToggle } from "./LangToggle";
 import { StaffButton, StaffLoginDialog } from "../staff/StaffLogin";
 import { SchoolContext, useSchool, useSchoolPath } from "../schoolContext";
 import { GuidedTour } from "./GuidedTour";
+import { loadContent, useContent, useToast } from "../admin/content";
 import { Logo } from "./Logo";
 import { SohraiBorder } from "./SohraiBorder";
 import { PageBody, PageHeader } from "./ui";
@@ -280,9 +281,27 @@ export function SchoolNotFound() {
   );
 }
 
+// "Saved" message after a staff change.
+function SaveToast() {
+  const toast = useToast();
+  if (!toast) return null;
+  return (
+    <div role="status" className="animate-fade-up fixed inset-x-4 bottom-20 z-50 mx-auto max-w-md rounded-lg bg-green-700 px-4 py-3 text-center text-sm font-medium text-white shadow-lg md:bottom-6">
+      {toast}
+    </div>
+  );
+}
+
 export function SchoolLayout() {
   const { pathname } = useLocation();
-  const school = getSchool(SITE_UDISE);
+  const content = useContent();
+  const base = getSchool(SITE_UDISE);
+  // Details saved by staff (content.json) override the built-in school data.
+  const school = useMemo(() => (base ? { ...base, ...content.school } : undefined), [base, content.school]);
+
+  useEffect(() => {
+    loadContent();
+  }, []);
 
   useEffect(() => {
     if (school) document.title = `${school.name}, ${school.district}`;
@@ -304,6 +323,7 @@ export function SchoolLayout() {
         <SchoolFooter />
         <MobileActionBar />
         <GuidedTour />
+        <SaveToast />
       </div>
     </SchoolContext.Provider>
   );

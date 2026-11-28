@@ -1,23 +1,14 @@
 import { useState, type FormEvent } from "react";
 import type { UploadConfig } from "../data/uploadConfig";
-import { addUpload, deleteUpload, fileSize, formatDate, todayIso, useFileUrl, type UploadItem } from "../data/uploads";
-import { useSchool } from "../schoolContext";
+import { addUpload, deleteUpload, fileSize, formatDate, itemFileUrl, todayIso, useAllUploads, type UploadItem } from "../data/uploads";
 import { StaffOnly } from "../staff/StaffLogin";
 import { useStaffRole } from "../staff/staff";
-
-export function DemoNote() {
-  return (
-    <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
-      <strong>डेमो:</strong> अपलोड की गई फ़ाइलें अभी सिर्फ़ इसी फ़ोन/कंप्यूटर पर सेव होती हैं। फ़ाइनल वेबसाइट में ये सभी को दिखेंगी।
-    </p>
-  );
-}
 
 const input =
   "w-full rounded-md border border-slate-300 px-3 py-2.5 text-base focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none";
 
 export function UploadForm({ config }: { config: UploadConfig }) {
-  const school = useSchool();
+  const items = useAllUploads();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(todayIso);
@@ -31,23 +22,18 @@ export function UploadForm({ config }: { config: UploadConfig }) {
     e.preventDefault();
     setSaving(true);
     try {
-      await addUpload({
-        udise: school.udise,
-        kind: config.kind,
-        title: title.trim(),
-        date,
-        details: details.trim() || undefined,
-        file: file ?? undefined,
-        fileName: file?.name,
-      });
+      const ok = await addUpload(
+        items,
+        { kind: config.kind, title: title.trim(), date, details: details.trim() || undefined, fileName: file?.name },
+        file ?? undefined,
+      );
+      if (!ok) return;
       setTitle("");
       setDetails("");
       setFile(null);
       setOpen(false);
       setDone(true);
       window.setTimeout(() => setDone(false), 3000);
-    } catch {
-      alert("Upload नहीं हो पाया। कृपया फिर से कोशिश करें।");
     } finally {
       setSaving(false);
     }
@@ -117,9 +103,10 @@ export function UploadForm({ config }: { config: UploadConfig }) {
 }
 
 function UploadRow({ item, compact }: { item: UploadItem; compact?: boolean }) {
-  const url = useFileUrl(item);
+  const url = itemFileUrl(item);
   const role = useStaffRole();
-  const isImage = item.file?.type.startsWith("image/");
+  const items = useAllUploads();
+  const isImage = item.fileType?.startsWith("image/");
   return (
     <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start" data-tour="upload-item">
       <div className="flex shrink-0 items-center gap-3 sm:w-28 sm:flex-col sm:items-start sm:gap-1">
@@ -137,14 +124,14 @@ function UploadRow({ item, compact }: { item: UploadItem; compact?: boolean }) {
             <a href={url} download={item.fileName} data-tour="download" className="rounded-md bg-accent-500 px-3 py-1.5 text-sm font-semibold text-brand-900 hover:bg-accent-400">
               ⬇ डाउनलोड / Download
             </a>
-            {item.file && <span className="self-center text-xs text-slate-500">{fileSize(item.file.size)}</span>}
+            {item.fileSize ? <span className="self-center text-xs text-slate-500">{fileSize(item.fileSize)}</span> : null}
           </div>
         )}
       </div>
       {!compact && role && (
         <button
           type="button"
-          onClick={() => confirm("यह आइटम हटाएँ? / Delete this item?") && deleteUpload(item.id)}
+          onClick={() => confirm("यह आइटम हटाएँ? / Delete this item?") && deleteUpload(items, item.id)}
           className="self-start rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50"
         >
           हटाएँ / Delete

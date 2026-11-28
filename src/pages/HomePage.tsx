@@ -1,7 +1,8 @@
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { UploadList } from "../components/Uploads";
 import { useUploads } from "../data/uploads";
+import { fileUrl } from "../admin/content";
 import { LocationSection } from "../components/LocationSection";
 import { AskPrincipal } from "../components/AskPrincipal";
 import { CardSlide, PhotoSlideshow, type Slide } from "../components/PhotoSlideshow";
@@ -85,20 +86,15 @@ function bannerFirst(photos: SchoolPhoto[], banner?: string): SchoolPhoto[] {
 }
 
 // Photos uploaded by staff in the gallery, as slideshow slides.
-function useUploadedSlides(udise: string): Slide[] {
-  const items = useUploads(udise, "photo");
-  const slides = useMemo(
-    () => items.filter((i) => i.file).map((i) => ({ key: i.id, caption: i.title, src: URL.createObjectURL(i.file!) })),
-    [items],
-  );
-  useEffect(() => () => slides.forEach((x) => URL.revokeObjectURL(x.src)), [slides]);
-  return slides;
+function useUploadedSlides(): Slide[] {
+  const items = useUploads("photo");
+  return useMemo(() => items.filter((i) => i.file).map((i) => ({ key: i.id, caption: i.title, src: fileUrl(i.file!) })), [items]);
 }
 
 function useHeroSlides(): Slide[] {
   const school = useSchool();
   const { t } = useLang();
-  const uploaded = useUploadedSlides(school.udise);
+  const uploaded = useUploadedSlides();
   const real: Slide[] = (
     school.photos?.length ? bannerFirst(school.photos, school.bannerPhoto) : school.bannerPhoto ? [{ src: school.bannerPhoto, caption: school.name }] : []
   ).map((p) => ({ key: p.src, caption: p.caption, src: imageUrl(p.src) }));
@@ -336,7 +332,7 @@ export function HomePage() {
   );
   const hasPhotos = Boolean(school.photos?.length);
   const story = school.story;
-  const notices = useUploads(school.udise, "notice");
+  const notices = useUploads("notice");
 
   return (
     <>

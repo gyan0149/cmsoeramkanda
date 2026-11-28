@@ -1,14 +1,16 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { ApiError, login, logout } from "../admin/api";
 import { useLang } from "../i18n";
 import { useRoleLabel } from "./roleLabel";
-import { useSchool, useSchoolPath } from "../schoolContext";
-import { DEMO_PINS, OPEN_LOGIN, openStaffLogin, setStaffRole, useStaffRole } from "./staff";
+import { useSchoolPath } from "../schoolContext";
+import { OPEN_LOGIN, openStaffLogin, useStaffRole } from "./staff";
+
+const input = "w-full rounded-md border border-slate-300 px-3 py-2.5 text-base focus:border-brand-600 focus:outline-none";
 
 // Top-bar button: "Staff login", or who is logged in with a logout link.
 export function StaffButton() {
   const role = useStaffRole();
-  const school = useSchool();
   const to = useSchoolPath();
   const { t } = useLang();
   const label = useRoleLabel(role);
@@ -24,25 +26,26 @@ export function StaffButton() {
       <Link to={to("staff")} className="rounded-full bg-accent-500 px-2.5 py-1 font-semibold text-brand-900" title={label}>
         ✏ {t("Staff panel", "स्टाफ़ पैनल")}
       </Link>
-      <button type="button" onClick={() => setStaffRole(school.udise, null)} className="text-white underline">
+      <button type="button" onClick={logout} className="text-white underline">
         {t("Logout", "लॉगआउट")}
       </button>
     </span>
   );
 }
 
-// PIN dialog; mounted once in the layout and opened from anywhere with openStaffLogin().
+// Login dialog; mounted once in the layout and opened from anywhere with openStaffLogin().
 export function StaffLoginDialog() {
-  const school = useSchool();
   const { t } = useLang();
   const [open, setOpen] = useState(false);
-  const [pin, setPin] = useState("");
-  const [error, setError] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const show = () => {
-      setPin("");
-      setError(false);
+      setPassword("");
+      setError("");
       setOpen(true);
     };
     window.addEventListener(OPEN_LOGIN, show);
@@ -58,15 +61,18 @@ export function StaffLoginDialog() {
 
   if (!open) return null;
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
-    const role = DEMO_PINS[pin.trim()];
-    if (!role) {
-      setError(true);
-      return;
+    setBusy(true);
+    setError("");
+    try {
+      await login(username.trim(), password);
+      setOpen(false);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : t("Could not log in. Please try again.", "लॉगिन नहीं हुआ, फिर से कोशिश करें।"));
+    } finally {
+      setBusy(false);
     }
-    setStaffRole(school.udise, role);
-    setOpen(false);
   }
 
   return (
@@ -77,36 +83,28 @@ export function StaffLoginDialog() {
         </h2>
         <p className="text-sm text-slate-600">
           {t(
-            "The Principal and the teacher in charge of the website can add and edit teachers, notices, results, photos, answers to questions and scheme alerts.",
-            "प्रधानाध्यापक और वेबसाइट प्रभारी शिक्षक, शिक्षकों की जानकारी, सूचनाएँ, रिज़ल्ट, फ़ोटो, सवालों के जवाब और योजना अलर्ट जोड़ और बदल सकते हैं।",
+            "The Principal and the teacher in charge of the website can add photos, notices, results, teachers and school details.",
+            "प्रधानाध्यापक और वेबसाइट प्रभारी शिक्षक फ़ोटो, सूचनाएँ, रिज़ल्ट, शिक्षक और स्कूल की जानकारी जोड़ और बदल सकते हैं।",
           )}
         </p>
         <label className="block">
-          <span className="mb-1 block text-sm font-medium text-slate-700">PIN</span>
-          <input
-            autoFocus
-            inputMode="numeric"
-            type="password"
-            value={pin}
-            onChange={(e) => {
-              setPin(e.target.value);
-              setError(false);
-            }}
-            className="w-full rounded-md border border-slate-300 px-3 py-2.5 text-lg tracking-widest focus:border-brand-600 focus:outline-none"
-          />
+          <span className="mb-1 block text-sm font-medium text-slate-700">{t("Username", "यूज़रनेम")}</span>
+          <input autoFocus required autoComplete="username" autoCapitalize="none" value={username} onChange={(e) => setUsername(e.target.value)} className={input} />
         </label>
-        {error && <p className="text-sm text-red-600">{t("Wrong PIN. Please try again.", "गलत PIN। फिर से कोशिश करें।")}</p>}
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
-          {t("Demo PINs: Principal 1111 · Website in-charge teacher 2222. The final website will use a secure login for each person.", "डेमो PIN: प्रधानाध्यापक 1111 · वेबसाइट प्रभारी शिक्षक 2222। फ़ाइनल वेबसाइट में हर व्यक्ति का सुरक्षित लॉगिन होगा।")}
-        </p>
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-slate-700">{t("Password", "पासवर्ड")}</span>
+          <input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={input} />
+        </label>
+        {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex gap-3">
-          <button type="submit" className="flex-1 rounded-md bg-brand-700 px-4 py-2.5 font-semibold text-white hover:bg-brand-800">
-            {t("Log in", "लॉगिन")}
+          <button type="submit" disabled={busy} className="flex-1 rounded-md bg-brand-700 px-4 py-2.5 font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
+            {busy ? t("Logging in…", "लॉगिन हो रहा है…") : t("Log in", "लॉगिन")}
           </button>
           <button type="button" onClick={() => setOpen(false)} className="rounded-md px-4 py-2.5 font-semibold text-slate-600 ring-1 ring-slate-300">
             {t("Cancel", "रद्द")}
           </button>
         </div>
+        <p className="text-xs text-slate-500">{t("Forgot your password? Ask the website admin to set a new one.", "पासवर्ड भूल गए? वेबसाइट एडमिन से नया पासवर्ड बनवाएँ।")}</p>
       </form>
     </div>
   );

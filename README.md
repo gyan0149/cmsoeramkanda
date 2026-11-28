@@ -28,3 +28,12 @@ npm run build    # type-check + production build
 Every push to `main` deploys to GitHub Pages (`.github/workflows/deploy.yml`).
 Without a custom domain the site is served at `https://<user>.github.io/<repo>/`.
 Once `public/CNAME` holds the domain (`cmsoeramkanda.in`), the site is built for the domain root.
+
+## Staff login
+
+The Principal and the website in-charge teacher log in with "Staff login" (top bar) to add notices, results, downloads, photos and teachers, and to change school details (Staff panel → School details).
+
+- Logins are checked by the `school-admin` Cloudflare Worker (folder `cmsoe-admin`). Its URL is the repo variable `VITE_ADMIN_URL`.
+- Public changes are committed by the Worker to `public/content.json` and `public/content/files/`, which redeploys the site in about 2 minutes.
+- Visitors' questions and scheme-alert sign-ups (with parents' phone numbers) stay private in the Worker's KV storage, never in this repo.
+- Because the Worker commits here, run `git pull` before you change code locally.

@@ -1,3 +1,4 @@
+import { fileUrl } from "../../admin/content";
 import { SchoolPageHeader } from "../../components/SchoolPageHeader";
 import { Badge, DataTable, PageBody, Section, type Column } from "../../components/ui";
 import { displayPhone, principalLabel, schoolAddress } from "../../data/schools";
@@ -5,15 +6,17 @@ import { useLang } from "../../i18n";
 import { useSchool } from "../../schoolContext";
 import type { School } from "../../types/school";
 
-interface Row {
+export interface DisclosureRow {
   id: string;
   label: string;
   // Value known from the school data; otherwise the page reads school.disclosure[id].
   value?: (s: School) => string | undefined;
 }
 
+type Row = DisclosureRow;
+
 // Sections and rows follow the CBSE mandatory public disclosure format (Appendix IX of the Affiliation Bye-Laws).
-const SECTIONS: { title: string; titleHi: string; rows: Row[] }[] = [
+export const DISCLOSURE_SECTIONS: { title: string; titleHi: string; rows: Row[] }[] = [
   {
     title: "A. General Information",
     titleHi: "क. सामान्य जानकारी",
@@ -94,8 +97,9 @@ export function MandatoryDisclosurePage() {
       render: (r) => {
         const v = answer(r);
         if (!v) return <Badge tone="amber">{t("To be updated", "अपडेट होना है")}</Badge>;
-        return v.startsWith("http") ? (
-          <a href={v} target="_blank" rel="noreferrer" className="text-brand-600 hover:underline">
+        const link = v.startsWith("http") ? v : v.startsWith("content/") ? fileUrl(v) : null;
+        return link ? (
+          <a href={link} target="_blank" rel="noreferrer" className="text-brand-600 hover:underline">
             {t("View", "देखें")} ↗
           </a>
         ) : (
@@ -108,7 +112,7 @@ export function MandatoryDisclosurePage() {
     <>
       <SchoolPageHeader title={t("Mandatory Public Disclosure", "अनिवार्य सार्वजनिक प्रकटीकरण")} subtitle={t("As per the CBSE Affiliation Bye-Laws", "CBSE संबद्धता उपनियमों के अनुसार")} />
       <PageBody>
-        {SECTIONS.map((s) => (
+        {DISCLOSURE_SECTIONS.map((s) => (
           <Section key={s.title} title={t(s.title, s.titleHi)}>
             <DataTable columns={columns} rows={s.rows} rowKey={(r) => r.id} />
           </Section>

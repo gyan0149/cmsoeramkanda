@@ -31,10 +31,12 @@ jobs:
         env:
           # Worker URL for live AI answers; without it the AI pages run in demo mode.
           VITE_AI_URL: ${{ vars.VITE_AI_URL }}
+          # Admin Worker URL for the staff login; without it the login says it is not set up.
+          VITE_ADMIN_URL: ${{ vars.VITE_ADMIN_URL }}
       # Each page gets its own index.html so links like /contact load with status 200; 404.html covers the rest.
       - run: |
           cp dist/index.html dist/404.html
-          for p in about school-information academics admissions principal gallery notices results downloads infrastructure contact schemes activities ai ai/study ai/quiz ai/english ai/planner ai/career ai/scholarship ai/teacher ai/school teachers staff vision-mission management-committee mandatory-disclosure houses holidays fees achievements alumni; do
+          for p in about school-information academics admissions principal gallery notices results downloads infrastructure contact schemes activities ai ai/study ai/quiz ai/english ai/planner ai/career ai/scholarship ai/teacher ai/school teachers staff vision-mission management-committee mandatory-disclosure houses holidays fees achievements alumni staff/school-details; do
             mkdir -p "dist/$p" && cp dist/index.html "dist/$p/index.html"
           done
       - uses: actions/upload-pages-artifact@v3

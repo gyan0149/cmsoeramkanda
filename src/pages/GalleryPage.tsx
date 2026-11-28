@@ -1,11 +1,10 @@
-import { StaffOnly } from "../staff/StaffLogin";
 import { useEffect, useState } from "react";
 import { SchoolPageHeader } from "../components/SchoolPageHeader";
-import { DemoNote, UploadForm } from "../components/Uploads";
+import { UploadForm } from "../components/Uploads";
 import { UPLOAD_CONFIGS } from "../data/uploadConfig";
 import { PageBody } from "../components/ui";
 import { imageUrl } from "../data/schools";
-import { deleteUpload, useFileUrl, useUploads, type UploadItem } from "../data/uploads";
+import { deleteUpload, itemFileUrl, useAllUploads, useUploads, type UploadItem } from "../data/uploads";
 import { useSchool } from "../schoolContext";
 import { useStaffRole } from "../staff/staff";
 
@@ -41,16 +40,17 @@ function Tile({ photo, onOpen, onDelete }: { photo: Shown; onOpen: () => void; o
 }
 
 function UploadedTile({ item, onOpen }: { item: UploadItem; onOpen: (p: Shown) => void }) {
-  const url = useFileUrl(item);
+  const url = itemFileUrl(item);
   const role = useStaffRole();
+  const items = useAllUploads();
   if (!url) return null;
   const photo = { url, caption: item.title };
-  return <Tile photo={photo} onOpen={() => onOpen(photo)} onDelete={role ? () => deleteUpload(item.id) : undefined} />;
+  return <Tile photo={photo} onOpen={() => onOpen(photo)} onDelete={role ? () => deleteUpload(items, item.id) : undefined} />;
 }
 
 export function GalleryPage() {
   const school = useSchool();
-  const uploaded = useUploads(school.udise, "photo");
+  const uploaded = useUploads("photo");
   const [open, setOpen] = useState<Shown | null>(null);
   const real = (school.photos ?? []).map((p) => ({ url: imageUrl(p.src), caption: p.caption }));
 
@@ -65,12 +65,7 @@ export function GalleryPage() {
     <>
       <SchoolPageHeader title="Photo Gallery" subtitle={school.name} />
       <PageBody>
-        <div className="space-y-3">
-          <UploadForm config={UPLOAD_CONFIGS.photo} />
-          <StaffOnly>
-            <DemoNote />
-          </StaffOnly>
-        </div>
+        <UploadForm config={UPLOAD_CONFIGS.photo} />
         {real.length + uploaded.length === 0 ? (
           <p className="rounded-md border border-dashed border-slate-300 p-6 text-center text-slate-500">
             अभी कोई फ़ोटो नहीं है। स्कूल स्टाफ़ लॉगिन करके फ़ोटो अपलोड कर सकते हैं।

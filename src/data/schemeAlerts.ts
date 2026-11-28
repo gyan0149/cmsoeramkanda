@@ -1,5 +1,5 @@
 import type { Category } from "./schemes";
-import { useLocalList } from "./localStore";
+import { usePrivateList } from "../admin/content";
 
 // A parent who asked for scheme alerts for their child.
 export interface AlertSubscriber {
@@ -14,15 +14,17 @@ export interface AlertSubscriber {
 }
 
 export interface AlertSent {
+  id: string;
   schemeId: string;
   subscriberId: string;
   at: number;
 }
 
-export function useSubscribers(udise: string) {
-  return useLocalList<AlertSubscriber>(`scheme-subscribers-${udise}`);
+// Parents' phone numbers stay private (Worker KV); only logged-in staff can read them.
+export function useSubscribers() {
+  return usePrivateList<AlertSubscriber>("subscribers");
 }
 
-export function useSentLog(udise: string) {
-  return useLocalList<AlertSent>(`scheme-sent-${udise}`);
+export function useSentLog() {
+  return usePrivateList<AlertSent>("sent");
 }

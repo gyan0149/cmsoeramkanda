@@ -1,18 +1,27 @@
 import type { Bi } from "../i18n";
-import { useLocalList } from "./localStore";
+import { useContentList, usePrivateList } from "../admin/content";
 
+// A visitor's question; kept private (Worker KV) until staff publish an answer.
 export interface Question {
   id: string;
   name: string;
   who: "parent" | "student" | "other";
   question: string;
-  answer?: string;
-  askedAt: number;
-  answeredAt?: number;
+  createdAt?: number;
 }
 
-export function useQuestions(udise: string) {
-  return useLocalList<Question>(`questions-${udise}`);
+// A published question with its answer (public, in content.json).
+export interface AnsweredQuestion extends Question {
+  answer: string;
+  answeredAt: number;
+}
+
+export function useQuestions() {
+  return usePrivateList<Question>("questions");
+}
+
+export function useAnsweredQuestions() {
+  return useContentList<AnsweredQuestion>("faq");
 }
 
 // Common questions answered from general rules; the school can add its own answers to visitors' questions.
@@ -49,7 +58,6 @@ export function defaultFaqs(phone: string): { q: Bi; a: Bi }[] {
   ];
 }
 
-export function usePendingCount(udise: string): number {
-  const [questions] = useQuestions(udise);
-  return questions.filter((q) => !q.answer).length;
+export function usePendingCount(): number {
+  return useQuestions()[0].length;
 }

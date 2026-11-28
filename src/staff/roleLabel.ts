@@ -1,13 +1,11 @@
-import { useTeachers } from "../data/teachers";
+import { useStaffUser } from "../admin/api";
 import { useLang } from "../i18n";
-import { useSchool } from "../schoolContext";
 import type { StaffRole } from "./staff";
 
 export function useRoleLabel(role: StaffRole | null): string {
-  const school = useSchool();
+  const user = useStaffUser();
   const { t } = useLang();
-  const [teachers] = useTeachers(school.udise);
-  if (role === "principal") return t("Principal", "प्रधानाध्यापक");
-  const incharge = teachers.find((x) => x.incharge);
-  return `${t("Website in-charge", "वेबसाइट प्रभारी")}${incharge ? ` (${incharge.name})` : ""}`;
+  const title =
+    role === "principal" ? t("Principal", "प्रधानाध्यापक") : role === "admin" ? t("Website admin", "वेबसाइट एडमिन") : t("Website in-charge", "वेबसाइट प्रभारी");
+  return user ? `${user.name} (${title})` : title;
 }

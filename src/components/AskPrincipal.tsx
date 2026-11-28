@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { defaultFaqs, useQuestions, type Question } from "../data/faq";
-import { newId } from "../data/localStore";
+import { addPrivate } from "../admin/content";
+import { defaultFaqs, useAnsweredQuestions, useQuestions, type Question } from "../data/faq";
 import { displayPhone } from "../data/schools";
 import { formatDate } from "../data/uploads";
 import { useLang } from "../i18n";
@@ -38,16 +38,18 @@ function QA({ q, a, meta }: { q: string; a: string; meta?: string }) {
 }
 
 function AskForm({ onAsked }: { onAsked: () => void }) {
-  const school = useSchool();
   const { t } = useLang();
-  const [questions, save] = useQuestions(school.udise);
+  const [sending, setSending] = useState(false);
   const [name, setName] = useState("");
   const [who, setWho] = useState<Question["who"]>("parent");
   const [text, setText] = useState("");
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
-    save([...questions, { id: newId(), name: name.trim(), who, question: text.trim(), askedAt: Date.now() }]);
+    setSending(true);
+    const ok = await addPrivate<Omit<Question, "id">>("questions", { name: name.trim(), who, question: text.trim() });
+    setSending(false);
+    if (!ok) return;
     setText("");
     onAsked();
   }
@@ -73,8 +75,8 @@ function AskForm({ onAsked }: { onAsked: () => void }) {
         </select>
       </div>
       <p className="text-xs text-slate-500">{t("Please don't write phone numbers or Aadhaar here. Answers are shown publicly on this page.", "यहाँ फ़ोन नंबर या आधार न लिखें। जवाब इसी पेज पर सबको दिखेंगे।")}</p>
-      <button type="submit" className="rounded-md bg-brand-700 px-5 py-2.5 font-semibold text-white hover:bg-brand-800">
-        {t("Send question", "सवाल भेजें")}
+      <button type="submit" disabled={sending} className="rounded-md bg-brand-700 px-5 py-2.5 font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
+        {sending ? t("Sending…", "भेजा जा रहा है…") : t("Send question", "सवाल भेजें")}
       </button>
     </form>
   );
@@ -82,10 +84,9 @@ function AskForm({ onAsked }: { onAsked: () => void }) {
 
 // Staff view: unanswered questions with a box to write and publish the answer.
 function PendingQuestions() {
-  const school = useSchool();
   const { t } = useLang();
-  const [questions, save] = useQuestions(school.udise);
-  const pending = questions.filter((q) => !q.answer);
+  const [pending, save] = useQuestions();
+  const [answered, publish] = useAnsweredQuestions();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   if (!pending.length) return <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-800">✓ {t("No new questions to answer.", "जवाब देने के लिए कोई नया सवाल नहीं।")}</p>;
   return (
@@ -93,7 +94,7 @@ function PendingQuestions() {
       {pending.map((q) => (
         <li key={q.id} className="rounded-lg bg-amber-50 p-4 ring-1 ring-amber-200">
           <p className="text-xs text-amber-800">
-            {q.name || t("Visitor", "आगंतुक")} · {t(q.who === "parent" ? "Parent" : q.who === "student" ? "Student" : "Other", q.who === "parent" ? "अभिभावक" : q.who === "student" ? "छात्र" : "अन्य")} · {day(q.askedAt)}
+            {q.name || t("Visitor", "आगंतुक")} · {t(q.who === "parent" ? "Parent" : q.who === "student" ? "Student" : "Other", q.who === "parent" ? "अभिभावक" : q.who === "student" ? "छात्र" : "अन्य")} · {q.createdAt ? day(q.createdAt) : ""}
           </p>
           <p className="mt-1 font-medium text-slate-900">{q.question}</p>
           <textarea
@@ -107,12 +108,15 @@ function PendingQuestions() {
             <button
               type="button"
               disabled={!drafts[q.id]?.trim()}
-              onClick={() => save(questions.map((x) => (x.id === q.id ? { ...x, answer: drafts[q.id].trim(), answeredAt: Date.now() } : x)))}
+              onClick={async () => {
+                const ok = await publish([{ ...q, answer: drafts[q.id].trim(), answeredAt: Date.now() }, ...answered], "Answer a visitor question");
+                if (ok) await save(pending.filter((x) => x.id !== q.id));
+              }}
               className="rounded-md bg-brand-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
             >
               ✓ {t("Publish answer", "जवाब प्रकाशित करें")}
             </button>
-            <button type="button" onClick={() => confirm(t("Delete this question?", "यह सवाल हटाएँ?")) && save(questions.filter((x) => x.id !== q.id))} className="rounded-md px-3 py-2 text-sm text-red-600 ring-1 ring-red-200">
+            <button type="button" onClick={() => confirm(t("Delete this question?", "यह सवाल हटाएँ?")) && save(pending.filter((x) => x.id !== q.id))} className="rounded-md px-3 py-2 text-sm text-red-600 ring-1 ring-red-200">
               {t("Delete", "हटाएँ")}
             </button>
           </div>
@@ -128,12 +132,12 @@ export function AskPrincipal({ compact }: { compact?: boolean }) {
   const to = useSchoolPath();
   const { t } = useLang();
   const role = useStaffRole();
-  const [questions, save] = useQuestions(school.udise);
+  const [published, save] = useAnsweredQuestions();
   const [asked, setAsked] = useState(false);
-  const answered = questions.filter((q) => q.answer).sort((a, b) => (b.answeredAt ?? 0) - (a.answeredAt ?? 0));
+  const answered = [...published].sort((a, b) => b.answeredAt - a.answeredAt);
   const faqs = defaultFaqs(displayPhone(school.hmPhone));
   const items = [
-    ...answered.map((q) => ({ key: q.id, q: q.question, a: q.answer!, meta: `${q.name || t("Visitor", "आगंतुक")} · ${t("answered", "जवाब")} ${day(q.answeredAt!)}`, id: q.id })),
+    ...answered.map((q) => ({ key: q.id, q: q.question, a: q.answer, meta: `${q.name || t("Visitor", "आगंतुक")} · ${t("answered", "जवाब")} ${day(q.answeredAt)}`, id: q.id })),
     ...faqs.map((f) => ({ key: f.q.en, q: t(f.q.en, f.q.hi), a: t(f.a.en, f.a.hi), meta: undefined, id: undefined })),
   ];
   const shown = compact ? items.slice(0, 3) : items;
@@ -153,7 +157,7 @@ export function AskPrincipal({ compact }: { compact?: boolean }) {
             {role && !compact && x.id && (
               <button
                 type="button"
-                onClick={() => confirm(t("Remove this question and answer?", "यह सवाल-जवाब हटाएँ?")) && save(questions.filter((y) => y.id !== x.id))}
+                onClick={() => confirm(t("Remove this question and answer?", "यह सवाल-जवाब हटाएँ?")) && save(published.filter((y) => y.id !== x.id), "Remove a published answer")}
                 className="absolute top-3 right-9 text-xs text-red-600 hover:underline"
               >
                 {t("Remove", "हटाएँ")}
@@ -169,7 +173,7 @@ export function AskPrincipal({ compact }: { compact?: boolean }) {
       ) : asked ? (
         <div className="rounded-lg bg-green-50 p-4 text-green-800 ring-1 ring-green-200">
           <p className="font-semibold">✓ {t("Thank you! Your question has been sent to the school.", "धन्यवाद! आपका सवाल स्कूल को भेज दिया गया है।")}</p>
-          <p className="mt-1 text-sm">{t("The answer will appear in the list above.", "जवाब ऊपर की सूची में दिखेगा।")}</p>
+          <p className="mt-1 text-sm">{t("When the school answers, it will appear in the list above.", "स्कूल के जवाब देने पर यह ऊपर की सूची में दिखेगा।")}</p>
           <button type="button" onClick={() => setAsked(false)} className="mt-2 text-sm underline">
             {t("Ask another question", "दूसरा सवाल पूछें")}
           </button>
