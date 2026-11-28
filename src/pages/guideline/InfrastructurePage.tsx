@@ -1,0 +1,62 @@
+import { SchoolPageHeader } from "../../components/SchoolPageHeader";
+import { ComingSoonNote, PageBody, PhotoPlaceholder, Section } from "../../components/ui";
+import { imageUrl } from "../../data/schools";
+import { useLang } from "../../i18n";
+import { useSchool } from "../../schoolContext";
+import type { InfraKey } from "../../types/school";
+
+// The eight infrastructure sections named in the JEPC guideline, in its order.
+const SECTIONS: { key: InfraKey; en: string; hi: string; about: string; aboutHi: string }[] = [
+  { key: "building", en: "School Building", hi: "स्कूल भवन", about: "the school building and campus", aboutHi: "स्कूल भवन और परिसर" },
+  { key: "playground", en: "Play Ground", hi: "खेल का मैदान", about: "the playground and sports facilities", aboutHi: "खेल का मैदान और खेल सुविधाएँ" },
+  { key: "library", en: "Library", hi: "पुस्तकालय", about: "the library, books and reading room", aboutHi: "पुस्तकालय, किताबें और पढ़ने का कमरा" },
+  { key: "laboratory", en: "Laboratory", hi: "प्रयोगशाला", about: "the science, computer and other labs", aboutHi: "विज्ञान, कंप्यूटर और दूसरी लैब" },
+  { key: "hand-washing", en: "Hand Washing Unit", hi: "हाथ धोने की जगह", about: "the hand washing unit and drinking water", aboutHi: "हाथ धोने की जगह और पीने का पानी" },
+  { key: "toilets", en: "Toilets", hi: "शौचालय", about: "separate toilets for girls and boys", aboutHi: "लड़कियों और लड़कों के अलग शौचालय" },
+  { key: "hm-room", en: "Head Master Room", hi: "प्रधानाध्यापक कक्ष", about: "the Head Master room and office", aboutHi: "प्रधानाध्यापक कक्ष और कार्यालय" },
+  { key: "other-rooms", en: "Other Rooms", hi: "दूसरे कमरे", about: "classrooms, smart classes, staff room and other rooms", aboutHi: "कक्षाएँ, स्मार्ट क्लास, स्टाफ़ रूम और दूसरे कमरे" },
+];
+
+export function InfrastructurePage() {
+  const school = useSchool();
+  const { t } = useLang();
+  return (
+    <>
+      <SchoolPageHeader title={t("Infrastructure", "भवन व सुविधाएँ")} subtitle={t("Buildings and facilities of the school", "स्कूल के भवन और सुविधाएँ")} />
+      <PageBody>
+        <nav aria-label={t("Sections", "भाग")} className="flex flex-wrap gap-2">
+          {SECTIONS.map((s) => (
+            <a key={s.key} href={`#${s.key}`} className="rounded-full bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand-700 ring-1 ring-brand-100 hover:bg-brand-100">
+              {t(s.en, s.hi)}
+            </a>
+          ))}
+        </nav>
+        {SECTIONS.map((s, i) => {
+          const item = school.infrastructure?.[s.key];
+          return (
+            <Section key={s.key} id={s.key} title={t(s.en, s.hi)}>
+              <div className="grid gap-5 md:grid-cols-5">
+                <div className="overflow-hidden rounded-lg md:col-span-2">
+                  <PhotoPlaceholder label={t(s.en, s.hi)} seed={i} imageUrl={item?.photo ? imageUrl(item.photo) : undefined} />
+                </div>
+                <div className="md:col-span-3">
+                  {item?.text ? (
+                    <p className="leading-relaxed text-slate-700">{item.text}</p>
+                  ) : (
+                    <ComingSoonNote
+                      text={
+                        item?.photo
+                          ? t(`Details of ${s.about} will be added here.`, `${s.aboutHi} की जानकारी यहाँ जोड़ी जाएगी।`)
+                          : t(`Photos and details of ${s.about} will be added here.`, `${s.aboutHi} की फ़ोटो और जानकारी यहाँ जोड़ी जाएगी।`)
+                      }
+                    />
+                  )}
+                </div>
+              </div>
+            </Section>
+          );
+        })}
+      </PageBody>
+    </>
+  );
+}
