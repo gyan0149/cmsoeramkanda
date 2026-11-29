@@ -50,6 +50,7 @@ function UploadedTile({ item, onOpen }: { item: UploadItem; onOpen: (p: Shown) =
 
 export function GalleryPage() {
   const school = useSchool();
+  const role = useStaffRole();
   const uploaded = useUploads("photo");
   const [open, setOpen] = useState<Shown | null>(null);
   const real = (school.photos ?? []).map((p) => ({ url: imageUrl(p.src), caption: p.caption }));
@@ -68,7 +69,7 @@ export function GalleryPage() {
         <UploadForm config={UPLOAD_CONFIGS.photo} />
         {real.length + uploaded.length === 0 ? (
           <p className="rounded-md border border-dashed border-slate-300 p-6 text-center text-slate-500">
-            अभी कोई फ़ोटो नहीं है। स्कूल स्टाफ़ लॉगिन करके फ़ोटो अपलोड कर सकते हैं।
+            {role ? "अभी कोई फ़ोटो नहीं है। ऊपर के बटन से फ़ोटो अपलोड करें। / No photos yet. Upload photos with the button above." : "अभी कोई फ़ोटो नहीं है। / No photos yet."}
           </p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

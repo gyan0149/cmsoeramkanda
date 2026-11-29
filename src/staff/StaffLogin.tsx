@@ -171,15 +171,8 @@ export function SetOwnPasswordDialog() {
   );
 }
 
-// Shows children only to logged-in staff; others see an optional small login prompt.
-export function StaffOnly({ children, prompt }: { children: ReactNode; prompt?: boolean }) {
+// Shows children only to logged-in staff. Visitors see nothing, not even a login hint.
+export function StaffOnly({ children }: { children: ReactNode; prompt?: boolean }) {
   const role = useStaffRole();
-  const { t } = useLang();
-  if (role) return <>{children}</>;
-  if (!prompt) return null;
-  return (
-    <button type="button" onClick={openStaffLogin} className="text-sm font-medium text-slate-500 hover:text-brand-700 hover:underline">
-      🔐 {t("School staff? Log in to add or edit", "स्कूल स्टाफ़? जोड़ने या बदलने के लिए लॉगिन करें")}
-    </button>
-  );
+  return role ? <>{children}</> : null;
 }

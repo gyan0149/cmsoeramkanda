@@ -1,3 +1,4 @@
+import { ContactForm } from "../components/ContactForm";
 import { LocationSection } from "../components/LocationSection";
 import { SchoolPageHeader } from "../components/SchoolPageHeader";
 import { DistanceList, SchoolPhotoFigure } from "../components/SchoolStory";
@@ -28,6 +29,9 @@ export function ContactPage() {
               { label: "U-DISE code", value: school.udise },
             ]}
           />
+        </Section>
+        <Section title="Send us a message / संदेश भेजें" id="message">
+          <ContactForm />
         </Section>
         {school.story && (
           <div className="grid gap-8 md:grid-cols-5">

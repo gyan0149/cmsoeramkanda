@@ -112,6 +112,10 @@ export function postFile(name: string, data: string): Promise<{ path: string }> 
   return call("POST", "/file", { site: SITE_ID, name, data });
 }
 
+export function postContactPhoto(data: string): Promise<{ url: string }> {
+  return call("POST", "/photo", { site: SITE_ID, data });
+}
+
 export function getPrivateList<T>(name: string): Promise<{ items: T[] }> {
   return call("GET", `/list?site=${SITE_ID}&name=${name}`);
 }

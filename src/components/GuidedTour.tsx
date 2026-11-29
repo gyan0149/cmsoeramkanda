@@ -40,8 +40,8 @@ const STEPS: TourStep[] = [
   {
     target: "updates",
     title: "नोटिस, रिज़ल्ट, डाउनलोड",
-    text: "यहाँ से स्कूल की सूचनाएँ, रिज़ल्ट, फ़ॉर्म और फ़ोटो देखें, डाउनलोड करें या नए अपलोड करें।",
-    en: "See, download and upload notices, results, forms and photos.",
+    text: "यहाँ से स्कूल की सूचनाएँ, रिज़ल्ट, फ़ॉर्म और फ़ोटो देखें और डाउनलोड करें।",
+    en: "See and download notices, results, forms and photos.",
   },
   { target: "action-bar", title: "नीचे के बटन", text: "फ़ोन, नक्शा, AI मदद और होम: ये बटन हर पेज पर नीचे रहते हैं।", en: "Quick buttons on every page." },
   { target: "help", title: "दोबारा देखें", text: "यह गाइड फिर से देखने के लिए कभी भी इस बटन पर क्लिक करें।", en: "Tap here to see this guide again." },

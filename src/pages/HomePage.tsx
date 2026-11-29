@@ -7,6 +7,7 @@ import { LocationSection } from "../components/LocationSection";
 import { AskPrincipal } from "../components/AskPrincipal";
 import { CardSlide, PhotoSlideshow, type Slide } from "../components/PhotoSlideshow";
 import { StaffOnly } from "../staff/StaffLogin";
+import { useStaffRole } from "../staff/staff";
 import { PrincipalAvatar } from "../components/PrincipalAvatar";
 import { SchoolGatePicture } from "../components/SchoolGatePicture";
 import {
@@ -326,6 +327,7 @@ export function HomePage() {
   const to = useSchoolPath();
   const name = principalLabel(school);
   const { t, lang } = useLang();
+  const role = useStaffRole();
   const message = samplePrincipalMessage(school, lang);
   const groups = subjectGroups.filter(
     (g) => g.to >= school.classFrom && g.from <= school.classTo,
@@ -567,7 +569,7 @@ export function HomePage() {
           </Section>
 
           <Section title={t("Latest Notices & Circulars", "ताज़ा सूचनाएँ व परिपत्र")} id="notices">
-            <UploadList items={notices.slice(0, 3)} empty={t("No notices yet. Add a new notice on the Notices page.", "अभी कोई सूचना नहीं है। सूचना पेज पर नई सूचना जोड़ें।")} compact />
+            <UploadList items={notices.slice(0, 3)} empty={role ? t("No notices yet. Add a new notice on the Notices page.", "अभी कोई सूचना नहीं है। सूचना पेज पर नई सूचना जोड़ें।") : t("No notices yet.", "अभी कोई सूचना नहीं है।")} compact />
             <MoreLink to={to("notices")}>{t("All notices", "सभी सूचनाएँ")}</MoreLink>
           </Section>
         </div>
@@ -659,7 +661,7 @@ export function HomePage() {
                       </span>
                       <span className="flex-1">
                         <span className="block font-medium">{t(label, hi)}</span>
-                        <span className="block text-xs text-slate-500">{t("View and upload", "देखें और अपलोड करें")}</span>
+                        <span className="block text-xs text-slate-500">{role ? t("View and upload", "देखें और अपलोड करें") : t("View and download", "देखें और डाउनलोड करें")}</span>
                       </span>
                       <span aria-hidden>›</span>
                     </Link>

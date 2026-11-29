@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { SITE_ID } from "../data/schools";
 import type { SchoolExtra } from "../types/school";
-import { addToPrivateList, ApiError, getPrivateList, postContent, postFile, putPrivateList, useStaffUser } from "./api";
+import { addToPrivateList, ApiError, getPrivateList, postContactPhoto, postContent, postFile, putPrivateList, useStaffUser } from "./api";
 
 export interface SiteContent {
   rev: number;
@@ -137,7 +137,7 @@ export function useContentList<T extends Identified>(name: string): [T[], (next:
 }
 
 // Shrinks large photos before upload so pages stay fast on mobile data.
-function shrinkImage(file: File): Promise<Blob> {
+function shrinkImage(file: File, alwaysJpeg = false): Promise<Blob> {
   return new Promise((resolve) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
@@ -148,7 +148,7 @@ function shrinkImage(file: File): Promise<Blob> {
       canvas.height = Math.round(img.height * scale);
       canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
-      canvas.toBlob((b) => resolve(b && b.size < file.size ? b : file), "image/jpeg", IMAGE_QUALITY);
+      canvas.toBlob((b) => resolve(b && (alwaysJpeg || b.size < file.size) ? b : file), "image/jpeg", IMAGE_QUALITY);
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -165,6 +165,12 @@ function toBase64(blob: Blob): Promise<string> {
     r.onerror = () => reject(r.error);
     r.readAsDataURL(blob);
   });
+}
+
+// Saves a visitor's contact-form photo for 30 days and returns its private link.
+export async function uploadContactPhoto(file: File): Promise<string> {
+  const { url } = await postContactPhoto(await toBase64(await shrinkImage(file, true)));
+  return url;
 }
 
 export interface UploadedFile {
