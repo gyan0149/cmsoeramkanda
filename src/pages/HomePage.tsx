@@ -289,27 +289,6 @@ function JumpLinks({
   );
 }
 
-function DigitalServices() {
-  const { t } = useLang();
-  return (
-    <div className="flex flex-col gap-3 rounded-xl border border-dashed border-accent-500 bg-amber-50/60 p-5 sm:flex-row sm:items-center">
-      <span className="self-start rounded-full bg-accent-500 px-2.5 py-0.5 text-xs font-bold text-brand-900 uppercase sm:self-center">
-        {t("Coming soon", "जल्द")}
-      </span>
-      <div className="flex items-start gap-3">
-        <span className="text-2xl" aria-hidden>
-          💬
-        </span>
-        <div>
-          <div className="font-semibold text-slate-900">{t("WhatsApp updates", "WhatsApp पर सूचनाएँ")}</div>
-          <div className="text-sm text-slate-600">
-            {t("Notices, holidays and exam updates for parents on WhatsApp.", "अभिभावकों को WhatsApp पर सूचनाएँ, छुट्टियाँ और परीक्षा की जानकारी।")}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function MoreLink({ to, children }: { to: string; children: ReactNode }) {
   return (
@@ -675,7 +654,6 @@ export function HomePage() {
 
       <div className="mx-auto max-w-7xl space-y-6 px-4 pb-6 md:space-y-8">
         <LocationSection />
-        <DigitalServices />
       </div>
     </>
   );
