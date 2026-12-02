@@ -17,8 +17,14 @@ export function StaffButton() {
   const label = useRoleLabel(role);
   if (!role) {
     return (
-      <button type="button" onClick={openStaffLogin} className="rounded-full bg-white/10 px-2.5 py-1 text-white hover:bg-white/20">
-        🔐 {t("Staff login", "स्टाफ़ लॉगिन")}
+      <button
+        type="button"
+        onClick={openStaffLogin}
+        title={t("Staff login", "स्टाफ़ लॉगिन")}
+        aria-label={t("Staff login", "स्टाफ़ लॉगिन")}
+        className="rounded-full bg-white/10 px-2 py-1 leading-none text-white hover:bg-white/20"
+      >
+        🔐
       </button>
     );
   }
