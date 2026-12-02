@@ -47,24 +47,6 @@ const STEPS: TourStep[] = [
   { target: "help", title: "दोबारा देखें", text: "यह गाइड फिर से देखने के लिए कभी भी इस बटन पर क्लिक करें।", en: "Tap here to see this guide again." },
 ];
 
-const SEEN_KEY = "tour-seen-v1";
-
-function seen(): boolean {
-  try {
-    return localStorage.getItem(SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function markSeen() {
-  try {
-    localStorage.setItem(SEEN_KEY, "1");
-  } catch {
-    // Private mode etc.; the tour just shows again next time.
-  }
-}
-
 function findTarget(name?: string): HTMLElement | null {
   if (!name) return null;
   const el = document.querySelector<HTMLElement>(`[data-tour="${name}"]`);
@@ -91,14 +73,13 @@ export function GuidedTour() {
   }, []);
 
   const close = useCallback(() => {
-    markSeen();
     setSteps(null);
   }, []);
 
-  // Auto-start on the first home visit, or when the help button asked for it from another page.
+  // Start only when the help button asked for it from another page; never by itself.
   const askedFor = (state as { tour?: number } | null)?.tour;
   useEffect(() => {
-    if (!isHome || (seen() && !askedFor)) return;
+    if (!isHome || !askedFor) return;
     const t = window.setTimeout(start, 900);
     return () => window.clearTimeout(t);
   }, [isHome, askedFor, start]);
