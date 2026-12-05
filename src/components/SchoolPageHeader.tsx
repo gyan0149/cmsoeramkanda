@@ -19,6 +19,7 @@ const PAGE_PHOTO_ORDER = [
   "vision-mission",
   "management-committee",
   "mandatory-disclosure",
+  "certificates",
   "houses",
   "holidays",
   "fees",

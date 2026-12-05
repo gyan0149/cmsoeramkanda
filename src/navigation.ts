@@ -26,6 +26,7 @@ export const navItems: NavItem[] = [
       { label: "Faculty & Staff", hi: "शिक्षक व कर्मचारी", path: "teachers", hint: "शिक्षकों की जानकारी" },
       { label: "Management Committee", hi: "प्रबंधन समिति", path: "management-committee", hint: "SMC / SMDC सदस्य" },
       { label: "Mandatory Disclosure", hi: "अनिवार्य प्रकटीकरण", path: "mandatory-disclosure", hint: "CBSE के लिए ज़रूरी जानकारी" },
+      { label: "Certificates", hi: "प्रमाण-पत्र", path: "certificates", hint: "स्कूल के सभी प्रमाण-पत्र" },
     ],
   },
   {

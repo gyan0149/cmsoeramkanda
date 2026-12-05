@@ -21,6 +21,7 @@ import { PlannerPage } from "./pages/ai/PlannerPage";
 import { QuizPage } from "./pages/ai/QuizPage";
 import { InfrastructurePage } from "./pages/guideline/InfrastructurePage";
 import { MandatoryDisclosurePage } from "./pages/guideline/MandatoryDisclosurePage";
+import { CertificatesPage } from "./pages/guideline/CertificatesPage";
 import { AchievementsPage, AlumniPage, CommitteePage, FeesPage, HolidaysPage, HousesPage } from "./pages/guideline/SimpleListPages";
 import { VisionMissionPage } from "./pages/guideline/VisionMissionPage";
 import { SchoolDetailsPage } from "./pages/staff/SchoolDetailsPage";
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="vision-mission" element={<VisionMissionPage />} />
           <Route path="management-committee" element={<CommitteePage />} />
           <Route path="mandatory-disclosure" element={<MandatoryDisclosurePage />} />
+          <Route path="certificates" element={<CertificatesPage />} />
           <Route path="houses" element={<HousesPage />} />
           <Route path="holidays" element={<HolidaysPage />} />
           <Route path="fees" element={<FeesPage />} />
