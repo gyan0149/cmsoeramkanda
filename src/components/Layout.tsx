@@ -12,6 +12,7 @@ import { loadContent, useContent, useToast } from "../admin/content";
 import { Logo } from "./Logo";
 import { SohraiBorder } from "./SohraiBorder";
 import { PageBody, PageHeader } from "./ui";
+import { applySeo, schoolNames } from "../seo";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -205,6 +206,7 @@ export function Footer({ children }: { children?: ReactNode }) {
 
 function SchoolFooter() {
   const school = useSchool();
+  const names = schoolNames(school);
   const to = useSchoolPath();
   const { t } = useLang();
   return (
@@ -214,6 +216,9 @@ function SchoolFooter() {
         <p className="text-sm leading-relaxed">{t(schoolAddress(school), schoolAddressHi(school))}</p>
         <p className="mt-2 text-sm">{t("Phone", "फ़ोन")}: {displayPhone(school.hmPhone)}</p>
         <p className="text-sm">U-DISE: {school.udise}</p>
+        <p className="mt-2 text-xs opacity-80">
+          {t("Also known as", "इन नामों से भी")}: {[names.short, names.long, names.hindi].join(" · ")}
+        </p>
       </div>
       <div>
         <h3 className="mb-3 font-semibold text-white">{t("Quick links", "मुख्य लिंक")}</h3>
@@ -304,8 +309,8 @@ export function SchoolLayout() {
   }, []);
 
   useEffect(() => {
-    if (school) document.title = `${school.name}, ${school.district}`;
-  }, [school]);
+    if (school) applySeo(school, pathname.replace(/^\/|\/$/g, ""));
+  }, [school, pathname]);
 
   if (!school) return <SchoolNotFound />;
 

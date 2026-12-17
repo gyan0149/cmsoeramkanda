@@ -10,7 +10,7 @@ export const SCHOOL_LIST: SchoolBase[] = [
 ];
 
 const EXTRAS: Record<string, SchoolExtra> = {
-  "20010101101": { village: "Ramkanda", pinCode: "822125" },
+  "20010101101": { village: "Ramkanda", villageHi: "रमकंडा", pinCode: "822125" },
 };
 
 export const SCHOOLS: School[] = SCHOOL_LIST.map((s) => ({ ...s, ...EXTRAS[s.udise] }));

@@ -27,6 +27,8 @@ export interface SchoolExtra {
   totalTeachers?: number;
   pinCode?: string;
   village?: string;
+  // Village name in Hindi, for search names like सीएम स्कूल ऑफ एक्सीलेंस हिरणपुर.
+  villageHi?: string;
   coords?: { lat: number; lng: number };
   landmarks?: Landmark[];
   // Real photos (file names under public/images/); bannerPhoto replaces the demo gate picture.

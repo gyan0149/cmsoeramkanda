@@ -17,6 +17,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Every page of the site (each gets its own index.html).
+      PAGES: about school-information academics admissions principal gallery notices results downloads infrastructure contact schemes activities ai ai/study ai/quiz ai/english ai/planner ai/career ai/scholarship ai/teacher ai/school teachers staff vision-mission management-committee mandatory-disclosure certificates houses holidays fees achievements alumni staff/school-details reset-password
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,9 +39,11 @@ jobs:
       # Each page gets its own index.html so links like /contact load with status 200; 404.html covers the rest.
       - run: |
           cp dist/index.html dist/404.html
-          for p in about school-information academics admissions principal gallery notices results downloads infrastructure contact schemes activities ai ai/study ai/quiz ai/english ai/planner ai/career ai/scholarship ai/teacher ai/school teachers staff vision-mission management-committee mandatory-disclosure certificates houses holidays fees achievements alumni staff/school-details reset-password; do
+          for p in $PAGES; do
             mkdir -p "dist/$p" && cp dist/index.html "dist/$p/index.html"
           done
+      # Saves each page's finished HTML for search engines, and writes sitemap.xml and robots.txt.
+      - run: bash scripts/prerender.sh $PAGES
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
